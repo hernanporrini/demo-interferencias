@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coopelectric | Solicitud de Nota de Interferencias</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --rojo:#be2f29; --celeste:#2ea3f2; --celeste-osc:#0c71c3;
+  --texto:#666; --titulo:#333; --borde:#e2e2e2; --fondo:#f7f7f7;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Open Sans",Arial,sans-serif;font-size:14px;color:var(--texto);background:#fff;line-height:1.6}
+a{color:var(--celeste);text-decoration:none}
+
+/* Encabezado como en coopelectric.com.ar */
+header{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.1);position:sticky;top:0;z-index:1000}
+.hwrap{max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:16px}
+.hwrap img{height:44px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:rgba(0,0,0,.6);font-weight:600;font-size:13px;font-family:Arial,Helvetica,sans-serif}
+nav a:hover,nav a.act{color:var(--celeste)}
+
+/* Banda de título */
+.banda{background:linear-gradient(135deg,var(--celeste-osc),var(--celeste));color:#fff;padding:36px 16px}
+.banda div{max-width:1080px;margin:auto}
+.banda h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:700}
+.banda p{margin:6px 0 0;opacity:.9}
+
+main{max-width:900px;margin:30px auto;padding:0 16px}
+.intro{background:var(--fondo);border-left:4px solid var(--rojo);padding:12px 16px;margin-bottom:24px}
+
+/* Secciones numeradas */
+fieldset{border:1px solid var(--borde);border-radius:4px;margin:0 0 22px;padding:20px 22px 22px}
+legend{font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:700;color:var(--titulo);padding:0 8px;display:flex;align-items:center;gap:10px}
+legend span{background:var(--rojo);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.ayuda{font-size:12px;color:#888;margin:-4px 0 10px}
+
+label{display:block;font-weight:600;color:var(--titulo);margin-top:12px;font-size:13px}
+label .op{font-weight:400;color:#999}
+input,select,textarea{width:100%;padding:9px 10px;margin-top:4px;border:1px solid #ccc;border-radius:3px;font:inherit;color:#333;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--celeste);box-shadow:0 0 0 2px rgba(46,163,242,.2)}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+
+/* Selector de tipo de solicitante */
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.tipo{border:2px solid var(--borde);border-radius:6px;padding:14px;cursor:pointer;margin:0;font-weight:400;transition:.15s}
+.tipo input{display:none}
+.tipo b{display:block;color:var(--titulo);font-size:15px}
+.tipo small{color:#888}
+.tipo:hover{border-color:var(--celeste)}
+.tipo.sel{border-color:var(--celeste);background:#eef7fe}
+.oculto{display:none}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:14px}
+.check input{width:auto;margin:0}
+
+#mapa{height:400px;border:1px solid #ccc;border-radius:3px;margin-top:6px}
+.mapabar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mapabar input{flex:1;min-width:200px;margin:0;background:var(--fondo)}
+
+.btn{background:var(--celeste);color:#fff;border:0;border-radius:3px;padding:10px 18px;font:600 14px "Open Sans",Arial,sans-serif;cursor:pointer}
+.btn:hover{background:var(--celeste-osc)}
+.btn.sec{background:#fff;color:var(--celeste);border:1px solid var(--celeste)}
+.btn.grande{font-size:16px;padding:14px 30px;background:var(--rojo)}
+.btn.grande:hover{background:#9c241f}
+.acciones{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0 40px}
+.err{color:var(--rojo);font-weight:600}
+
+footer{background:#222;color:#bbb;font-size:12px;text-align:center;padding:18px 16px}
+footer a{color:#ddd}
+.adjbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+label.btn{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--celeste)}
+label.btn.solomovil{display:none}
+label.btn.solomovil.ver{display:inline-flex}
+.adjlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.adj{position:relative;border:1px solid var(--borde);border-radius:4px;overflow:hidden;background:var(--fondo);font-size:11px}
+.adj .prev{height:90px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff}
+.adj .prev img{width:100%;height:100%;object-fit:cover}
+.adj .nom{padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#333}
+.adj .tam{padding:0 6px 4px;color:#999}
+.adj button{position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;line-height:24px;padding:0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:3000;padding:16px}
+#modal.ver{display:flex}
+#modal .caja{background:#fff;border-radius:6px;max-width:460px;width:100%;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#modal h3{margin:0 0 10px;color:var(--titulo);font-family:Arial,Helvetica,sans-serif}
+#modal ul{padding-left:18px;margin:8px 0;color:#333}
+#modal .bt{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.hamb{display:none;background:none;border:0;font-size:26px;color:#333;cursor:pointer;padding:4px 8px}
+@media(max-width:700px){
+  header{position:relative}
+  .hwrap{flex-wrap:wrap;padding:10px 16px}
+  .hwrap img{height:38px}
+  .hamb{display:block}
+  nav{display:none;width:100%;flex-direction:column;gap:0;border-top:1px solid #eee}
+  nav.abierto{display:flex}
+  nav a{padding:10px 0;border-bottom:1px solid #f0f0f0}
+  .banda{padding:22px 16px}.banda h1{font-size:21px}.banda p{font-size:13px}
+  main{margin:18px auto}
+  fieldset{padding:14px 14px 16px}
+  legend{font-size:16px}
+  .tipos{grid-template-columns:repeat(3,1fr);gap:8px}
+  .tipo{padding:10px 6px;text-align:center}
+  .tipo b{font-size:13px;line-height:1.3}
+  .tipo small{display:none}
+  input,select,textarea{font-size:16px}
+  #mapa{height:320px}
+  .adjbar label.btn{flex:1;justify-content:center}
+  .mapabar .btn{flex:1}
+  .acciones{flex-direction:column-reverse;align-items:stretch}
+  .btn.grande{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div style="background:#ffd54f;color:#333;text-align:center;font-size:13px;font-weight:600;padding:6px 12px">DEMO · Prototipo no oficial · Las solicitudes llegan a una casilla de prueba y no generan un trámite real</div>
+<header>
+  <div class="hwrap">
+    <a href="https://coopelectric.com.ar/" target="_blank"><img src="data:image/jpeg;base64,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" alt="Coopelectric"></a>
+    <button type="button" class="hamb" aria-label="Menú" onclick="document.querySelector('nav').classList.toggle('abierto')">&#9776;</button>
+    <nav>
+      <a href="https://coopelectric.com.ar/" target="_blank">INICIO</a>
+      <a href="#">INSTITUCIONAL</a>
+      <a href="#" class="act">ENERGÍA ELÉCTRICA</a>
+      <a href="#">NOTICIAS</a>
+      <a href="#">CONTACTO</a>
+      <a href="#">OFICINA VIRTUAL</a>
+    </nav>
+  </div>
+</header>
+
+<section class="banda"><div>
+  <h1>Solicitud de Nota de Interferencias</h1>
+  <p>Servicio de Energía Eléctrica · Departamento de Proyectos y Obras</p>
+</div></section>
+
+<main>
+<p class="intro">Antes de realizar excavaciones, zanjeos, construcciones o trabajos cerca de líneas eléctricas,
+solicitá la nota de interferencias. Completá el formulario y nos comunicaremos con vos para enviártela.
+Los campos con <b style="color:var(--rojo)">*</b> son obligatorios.</p>
+
+<form id="f" novalidate>
+
+<!-- 1. SOLICITANTE -->
+<fieldset>
+  <legend><span>1</span>Solicitante</legend>
+  <p class="ayuda">¿Quién realiza la solicitud?</p>
+  <div class="tipos">
+    <label class="tipo sel"><input type="radio" name="tipoSol" value="Titular del servicio" checked><b>Titular del servicio</b><small>Asociado de Coopelectric</small></label>
+    <label class="tipo"><input type="radio" name="tipoSol" value="Empresa contratista"><b>Empresa contratista</b><small>Empresa que ejecuta la obra</small></label>
+    <label class="tipo"><input type="radio" name="tipoSol" value="No socio"><b>No socio</b><small>Particular sin servicio</small></label>
+  </div>
+
+  <div id="g-titular">
+    <div class="fila">
+      <div><label>Nombre y apellido del titular <b style="color:var(--rojo)">*</b></label><input id="tit_nombre" data-req="titular"></div>
+      <div><label>N° de socio / suministro <b style="color:var(--rojo)">*</b></label><input id="tit_socio" data-req="titular"></div>
+    </div>
+    <div class="fila"><div><label>DNI / CUIT <span class="op">(opcional)</span></label><input id="tit_dni"></div><div></div></div>
+  </div>
+
+  <div id="g-empresa" class="oculto">
+    <div class="fila">
+      <div><label>Razón social <b style="color:var(--rojo)">*</b></label><input id="emp_razon" data-req="empresa"></div>
+      <div><label>CUIT <b style="color:var(--rojo)">*</b></label><input id="emp_cuit" data-req="empresa" placeholder="30-12345678-9"></div>
+    </div>
+    <div class="fila">
+      <div><label>Responsable / representante técnico <b style="color:var(--rojo)">*</b></label><input id="emp_resp" data-req="empresa"></div>
+      <div><label>Comitente / obra para <span class="op">(opcional)</span></label><input id="emp_comitente" placeholder="Ej.: Municipalidad, Camuzzi, particular"></div>
+    </div>
+  </div>
+
+  <div id="g-nosocio" class="oculto">
+    <div class="fila">
+      <div><label>Nombre y apellido <b style="color:var(--rojo)">*</b></label><input id="ns_nombre" data-req="nosocio"></div>
+      <div><label>DNI <span class="op">(opcional)</span></label><input id="ns_dni"></div>
+    </div>
+  </div>
+</fieldset>
+
+<!-- 2. DATOS DE CONTACTO -->
+<fieldset>
+  <legend><span>2</span>Datos de contacto</legend>
+  <div class="fila">
+    <div><label>Teléfono <b style="color:var(--rojo)">*</b></label><input id="tel" type="tel" required placeholder="2284 123456"></div>
+    <div><label>Email <b style="color:var(--rojo)">*</b></label><input id="email" type="email" required></div>
+  </div>
+  <p class="ayuda" style="margin-top:14px"><b>Dirección postal / de contacto</b></p>
+  <div class="fila">
+    <div><label>Calle <b style="color:var(--rojo)">*</b></label><input id="c_calle" required></div>
+    <div><label>Número <b style="color:var(--rojo)">*</b></label><input id="c_num" required></div>
+  </div>
+  <div class="fila">
+    <div><label>Piso / Depto. <span class="op">(opcional)</span></label><input id="c_piso"></div>
+    <div><label>Localidad</label><input id="c_loc" value="Olavarría"></div>
+    <div><label>Código postal</label><input id="c_cp" value="7400"></div>
+  </div>
+</fieldset>
+
+<!-- 3. DIRECCIÓN DE LA INTERFERENCIA -->
+<fieldset>
+  <legend><span>3</span>Dirección de la interferencia</legend>
+  <p class="ayuda">Lugar donde se realizará el trabajo.</p>
+  <label class="check"><input type="checkbox" id="igual"> Es la misma que la dirección de contacto</label>
+  <div class="fila">
+    <div><label>Calle <b style="color:var(--rojo)">*</b></label><input id="i_calle" required></div>
+    <div><label>Número / altura <b style="color:var(--rojo)">*</b></label><input id="i_num" required></div>
+  </div>
+  <div class="fila">
+    <div><label>Entre calles <span class="op">(opcional)</span></label><input id="i_entre" placeholder="Ej.: Belgrano y San Martín"></div>
+    <div><label>Localidad</label><input id="i_loc" value="Olavarría"></div>
+  </div>
+</fieldset>
+
+<!-- 4. DATOS DEL TRABAJO -->
+<fieldset>
+  <legend><span>4</span>Datos del trabajo</legend>
+  <div class="fila">
+    <div><label>Tipo de interferencia <b style="color:var(--rojo)">*</b></label>
+      <select id="tipo"><option>Cables subterráneos</option><option>Líneas aéreas</option><option>Ambos</option></select></div>
+    <div><label>Motivo <b style="color:var(--rojo)">*</b></label>
+      <select id="motivo">
+        <option>Excavación / zanjeo</option><option>Construcción / obra civil</option>
+        <option>Conexión de servicios (gas, agua, cloacas)</option><option>Tendido de fibra óptica / telecomunicaciones</option>
+        <option>Tala o poda de árbol</option><option>Pavimento / cordón cuneta / vereda</option><option>Otro</option>
+      </select></div>
+  </div>
+  <div class="fila">
+    <div><label>Fecha estimada de inicio <span class="op">(opcional)</span></label><input id="fecha" type="date"></div>
+    <div><label>Profundidad / altura estimada <span class="op">(opcional)</span></label><input id="prof" placeholder="Ej.: 1,20 m"></div>
+  </div>
+  <label>Descripción o información adicional</label>
+  <textarea id="desc" rows="4" placeholder="Describí el trabajo. También podés agregar datos de ubicación: lado de la vereda, frente o fondo del lote, referencias cercanas, etc."></textarea>
+</fieldset>
+
+<!-- 5. MAPA -->
+<fieldset>
+  <legend><span>5</span>Ubicación en el mapa</legend>
+  <p class="ayuda">Hacé clic en el mapa para marcar el lugar exacto del trabajo. Podés arrastrar el marcador para ajustarlo y cambiar a vista satelital arriba a la derecha.</p>
+  <div id="mapa"></div>
+  <div class="mapabar">
+    <input id="coord" readonly placeholder="Sin ubicación marcada">
+    <button type="button" class="btn sec" id="miUbic">Usar mi ubicación</button>
+    <button type="button" class="btn sec" id="borrar">Quitar marcador</button>
+  </div>
+</fieldset>
+
+<!-- 6. ADJUNTOS -->
+<fieldset>
+  <legend><span>6</span>Archivos adjuntos <small style="font-weight:400;color:#999;font-size:13px">(opcional)</small></legend>
+  <p class="ayuda">Podés agregar fotos del lugar, planos o croquis (imágenes o PDF). Hasta 5 archivos de 10 MB cada uno. Las fotos se achican automáticamente.</p>
+  <div class="adjbar">
+    <label class="btn sec solomovil"><input type="file" accept="image/*" capture="environment" id="inFoto" hidden>&#128247; Tomar foto</label>
+    <label class="btn sec"><input type="file" accept="image/*,.pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx" multiple id="inArch" hidden>&#128206; Adjuntar archivos</label>
+  </div>
+  <div id="lista" class="adjlista"></div>
+</fieldset>
+
+<div class="acciones">
+  <span id="msg" class="err"></span>
+  <button type="submit" class="btn grande">Enviar solicitud</button>
+</div>
+</form>
+</main>
+
+<div id="modal"><div class="caja"><h3 id="mTit"></h3><div id="mTxt"></div>
+<div class="bt"><button type="button" class="btn sec" id="mCancel">Cancelar</button><button type="button" class="btn" id="mOk">Continuar</button></div></div></div>
+
+<footer>Copyright © Coopelectric 1998 - 2026 &nbsp;|&nbsp; Cooperativa Ltda. de Consumo de Electricidad y Servicios Anexos de Olavarría &nbsp;|&nbsp; <i>Prototipo de demostración</i></footer>
+
+<script>
+const DESTINO = "hrporrini@gmail.com"; // cambiar por la casilla de la cooperativa
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+
+/* ---- Tipo de solicitante ---- */
+const grupos = {"Titular del servicio":"titular","Empresa contratista":"empresa","No socio":"nosocio"};
+document.querySelectorAll('input[name=tipoSol]').forEach(r => r.addEventListener('change', () => {
+  document.querySelectorAll('.tipo').forEach(t => t.classList.toggle('sel', t.querySelector('input').checked));
+  const g = grupos[r.value];
+  ['titular','empresa','nosocio'].forEach(k => $('g-'+k).classList.toggle('oculto', k !== g));
+}));
+const tipoSol = () => document.querySelector('input[name=tipoSol]:checked').value;
+
+/* ---- Misma dirección ---- */
+const pares = [['c_calle','i_calle'],['c_num','i_num'],['c_loc','i_loc']];
+function copiar(){ if($('igual').checked) pares.forEach(([a,b]) => $(b).value = $(a).value); }
+$('igual').addEventListener('change', () => {
+  pares.forEach(([,b]) => $(b).readOnly = $('igual').checked);
+  copiar();
+});
+pares.forEach(([a]) => $(a).addEventListener('input', copiar));
+
+/* ---- Mapa (Esri, sin clave) ---- */
+let pin = null;
+if(window.L){
+const mapa = L.map('mapa').setView([-36.8927,-60.3225], 14);
+const calles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}).addTo(mapa);
+const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+L.control.layers({'Calles':calles,'Satélite':satelite}).addTo(mapa);
+function marcar(latlng){
+  if(pin) pin.setLatLng(latlng);
+  else { pin = L.marker(latlng,{draggable:true}).addTo(mapa); pin.on('dragend',()=>act()); }
+  act();
+}
+function act(){ const p = pin.getLatLng(); $('coord').value = p.lat.toFixed(6)+', '+p.lng.toFixed(6); }
+mapa.on('click', e => marcar(e.latlng));
+$('borrar').onclick = () => { if(pin){ mapa.removeLayer(pin); pin=null; $('coord').value=''; } };
+$('miUbic').onclick = () => {
+  if(!navigator.geolocation) return alert('El navegador no permite obtener la ubicación.');
+  navigator.geolocation.getCurrentPosition(
+    p => { const ll = L.latLng(p.coords.latitude,p.coords.longitude); mapa.setView(ll,18); marcar(ll); },
+    () => alert('No se pudo obtener la ubicación. Marcala haciendo clic en el mapa.'));
+};
+
+} else { $('mapa').innerHTML='<p style="padding:20px;text-align:center">No se pudo cargar el mapa (sin conexión a internet).</p>'; }
+
+/* ---- Envío por Outlook ---- */
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const g = grupos[tipoSol()];
+  const faltan = [...document.querySelectorAll('[required]'), ...document.querySelectorAll('[data-req="'+g+'"]')]
+    .filter(x => !x.value.trim());
+  document.querySelectorAll('input,select,textarea').forEach(x => x.style.borderColor='');
+  faltan.forEach(x => x.style.borderColor='#be2f29');
+  if(faltan.length){ $('msg').textContent='Faltan completar '+faltan.length+' campo(s) obligatorio(s).'; faltan[0].focus(); return; }
+  if(!/^\S+@\S+\.\S+$/.test(v('email'))){ $('msg').textContent='El email no es válido.'; $('email').focus(); return; }
+  $('msg').textContent='';
+
+  let sol = '';
+  if(g==='titular') sol = `Nombre del titular: ${v('tit_nombre')}\nN° socio/suministro: ${v('tit_socio')}\nDNI/CUIT: ${v('tit_dni')||'-'}`;
+  if(g==='empresa') sol = `Razón social: ${v('emp_razon')}\nCUIT: ${v('emp_cuit')}\nResponsable: ${v('emp_resp')}\nComitente: ${v('emp_comitente')||'-'}`;
+  if(g==='nosocio') sol = `Nombre y apellido: ${v('ns_nombre')}\nDNI: ${v('ns_dni')||'-'}`;
+
+  const c = v('coord');
+  const piso = v('c_piso') ? ' '+v('c_piso') : '';
+  const fecha = v('fecha') ? v('fecha').split('-').reverse().join('/') : '-';
+  const cuerpo =
+`SOLICITUD DE NOTA DE INTERFERENCIAS
+
+1) SOLICITANTE
+Tipo: ${tipoSol()}
+${sol}
+
+2) DATOS DE CONTACTO
+Teléfono: ${v('tel')}
+Email: ${v('email')}
+Dirección postal: ${v('c_calle')} ${v('c_num')}${piso}, ${v('c_loc')} (CP ${v('c_cp')||'-'})
+
+3) DIRECCIÓN DE LA INTERFERENCIA
+${v('i_calle')} ${v('i_num')}, ${v('i_loc')}
+Entre calles: ${v('i_entre')||'-'}
+
+4) DATOS DEL TRABAJO
+Tipo de interferencia: ${v('tipo')}
+Motivo: ${v('motivo')}
+Fecha estimada de inicio: ${fecha}
+Profundidad / altura: ${v('prof')||'-'}
+Descripción: ${v('desc')||'-'}
+
+5) UBICACIÓN
+Coordenadas: ${c||'no indicadas'}
+${c ? 'Ver en mapa: https://www.google.com/maps?q='+c.replace(' ','') : ''}`;
+
+  const asunto = `Solicitud de interferencias - ${v('i_calle')} ${v('i_num')} - ${tipoSol()}`;
+  const textoAdj = adjuntos.length ? '\n\n6) ARCHIVOS ADJUNTOS\n' + adjuntos.map((a,i)=>`${i+1}. ${a.name}`).join('\n') : '';
+  const cuerpoFinal = cuerpo + textoAdj;
+  const mailto = () => location.href = 'mailto:'+DESTINO+'?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpoFinal);
+
+  if(!adjuntos.length) return mailto();
+
+  const lista = '<ul>'+adjuntos.map(a=>'<li>'+esc(a.name)+'</li>').join('')+'</ul>';
+  const puedeCompartir = esMovil && navigator.canShare && navigator.canShare({files:adjuntos});
+  if(puedeCompartir){
+    abrirModal('Enviar con adjuntos',
+      '<p>Se va a abrir el menú <b>Compartir</b> del teléfono con el texto y los archivos. Elegí tu app de correo (Gmail, Outlook…).</p>'+
+      '<p>En el campo <b>Para</b> pegá la dirección <b>'+DESTINO+'</b> (ya quedó copiada).</p>'+lista,
+      async () => {
+        try{ await navigator.clipboard.writeText(DESTINO); }catch(_){}
+        try{ await navigator.share({files:adjuntos, title:asunto, text:'Para: '+DESTINO+'\nAsunto: '+asunto+'\n\n'+cuerpoFinal}); }
+        catch(err){ if(err.name!=='AbortError') mailto(); }
+      });
+    try{ navigator.clipboard.writeText(DESTINO); }catch(_){}
+  } else {
+    abrirModal('Adjuntar archivos al correo',
+      '<p>Se va a abrir el correo con los datos de la solicitud. <b>Antes de enviarlo, adjuntá estos archivos</b> (en Outlook: botón <i>Adjuntar archivo</i>):</p>'+lista,
+      mailto);
+  }
+});
+
+/* ---- Adjuntos ---- */
+const MAXN = 5, MAXMB = 10;
+const esMovil = matchMedia('(pointer:coarse)').matches;
+let adjuntos = [], nFoto = 0;
+if(esMovil) document.querySelector('.solomovil').classList.add('ver');
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb = b => b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.round(b/1024)+' KB';
+
+async function achicar(f, esFoto){
+  const nombre = esFoto ? `foto_${++nFoto}.jpg` : f.name;
+  if(!f.type.startsWith('image/') || f.type==='image/gif') return f;
+  try{
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1600/Math.max(bmp.width,bmp.height));
+    if(k===1 && f.size < 1.5e6 && !esFoto) return f;
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b = await new Promise(r => c.toBlob(r,'image/jpeg',0.82));
+    return new File([b], nombre.replace(/\.\w+$/,'')+'.jpg', {type:'image/jpeg'});
+  }catch(_){ return esFoto ? new File([f], nombre, {type:f.type}) : f; }
+}
+async function agregar(files, esFoto){
+  for(const f of files){
+    if(adjuntos.length >= MAXN){ alert('Se pueden adjuntar hasta '+MAXN+' archivos.'); break; }
+    if(f.size > MAXMB*1048576){ alert('"'+f.name+'" supera los '+MAXMB+' MB.'); continue; }
+    adjuntos.push(await achicar(f, esFoto));
+  }
+  dibujar();
+}
+function dibujar(){
+  $('lista').innerHTML = '';
+  adjuntos.forEach((a,i) => {
+    const d = document.createElement('div'); d.className = 'adj';
+    const prev = a.type.startsWith('image/') ? '<img src="'+URL.createObjectURL(a)+'">' : (/pdf/i.test(a.name)?'&#128196;':'&#128206;');
+    d.innerHTML = '<div class="prev">'+prev+'</div><div class="nom" title="'+esc(a.name)+'">'+esc(a.name)+'</div><div class="tam">'+kb(a.size)+'</div><button type="button" title="Quitar">&times;</button>';
+    d.querySelector('button').onclick = () => { adjuntos.splice(i,1); dibujar(); };
+    $('lista').appendChild(d);
+  });
+}
+$('inFoto').onchange = e => { agregar([...e.target.files], true); e.target.value=''; };
+$('inArch').onchange = e => { agregar([...e.target.files], false); e.target.value=''; };
+
+/* ---- Ventana de aviso ---- */
+let accionModal = null;
+function abrirModal(tit, html, accion){ $('mTit').textContent = tit; $('mTxt').innerHTML = html; accionModal = accion; $('modal').classList.add('ver'); }
+$('mCancel').onclick = () => $('modal').classList.remove('ver');
+$('mOk').onclick = () => { $('modal').classList.remove('ver'); if(accionModal) accionModal(); };
+</script>
+</body>
+</html>
